@@ -17,10 +17,10 @@ type DB struct {
 	pool *pgxpool.Pool
 }
 
-// function init , initializes the connection with the postgres database by taking connection string
+// function New , initializes the connection with the postgres database by taking connection string
 // and a context.Context type and returns a pointer to the DB struct type(*DB)
 
-func Init(pgString string, ctx context.Context) (*DB, error) {
+func New(pgString string, ctx context.Context) (*DB, error) {
 
 	cfg, err := pgxpool.ParseConfig(pgString)
 
@@ -46,6 +46,7 @@ func Init(pgString string, ctx context.Context) (*DB, error) {
 
 	if err := pool.Ping(pingCtx); err != nil {
 
+		pool.Close()
 		return nil, fmt.Errorf("ping database : %w", err)
 	}
 
