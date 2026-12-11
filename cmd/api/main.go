@@ -16,10 +16,10 @@ func main() {
 	defer cancel()
 
 	mux := http.NewServeMux()
-
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte("The server is running healthy"))
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("Server is running healthy"))
 	})
 
 	srv := http.Server{
@@ -28,15 +28,14 @@ func main() {
 	}
 
 	go func() {
-		fmt.Println("Server has started on port : 8080")
+		fmt.Println("Server started running")
 		if err := srv.ListenAndServe(); err != http.ErrServerClosed {
-			log.Fatal("Server closed")
+			log.Fatal("Server ErrServerClosed")
 		}
 	}()
 
 	<-ctx.Done()
-
-	shutdownCtx, cancel() := context.WithTimeout(context.Background(), time.Second*10)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), time.Second*10)
 	defer cancel()
 	srv.Shutdown(shutdownCtx)
 }
